@@ -347,14 +347,20 @@ def try_level(request, level: str):
         try_og_description = '登録なしで英検®準2級の練習サイトを体験。文法・リスニング・長文対応。'
     elif level in ('4', '3'):
         try_meta_description = (
-            f'英検®{label}の文法・リスニング・長文をお試し。登録なしで無料のオリジナル練習問題を体験できます。'
+            f'アカウント不要。英検®{label}の文法・リスニング・長文を登録なし・無料で1問からお試し。'
+            'ブラウザですぐ体験できます。'
         )
-        try_og_description = f'登録なしで英検®{label}の文法・リスニング・長文を体験。'
+        try_og_description = (
+            f'アカウント不要。英検®{label}の文法・リスニング・長文を登録なしで1問から。'
+        )
     else:
         try_meta_description = (
-            f'英検®{label}の文法・リスニングをお試し。登録なしで無料体験できます。オリジナル練習です。'
+            f'アカウント不要。英検®{label}の文法・リスニングを登録なし・無料で1問からお試し。'
+            'オリジナル練習です。'
         )
-        try_og_description = f'登録なしで英検®{label}の文法とリスニングを体験。'
+        try_og_description = (
+            f'アカウント不要。英検®{label}の文法とリスニングを登録なしで1問から。'
+        )
 
     return render(
         request,

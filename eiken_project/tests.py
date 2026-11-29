@@ -41,7 +41,7 @@ class LandingPageTest(TestCase):
         self.assertContains(response, '氏名・住所・電話番号・メールアドレスは不要です。')
         self.assertContains(response, '本サイトは公益財団法人 日本英語検定協会の公式サイトではありません。')
         self.assertContains(response, '英検®は、公益財団法人 日本英語検定協会の登録商標です。')
-        self.assertContains(response, '英検®無料練習サイト｜5級〜準2級をブラウザで - えいごごはん')
+        self.assertContains(response, '英検®練習サイト｜無料・登録なしで5級〜準2級 - えいごごはん')
         self.assertContains(response, '英検®の5級・4級・3級・準2級を目安にしたオリジナル練習です。協会の承認・推奨を受けたものではありません。')
         self.assertContains(response, '<span class="gradient-text">えいごごはん</span>で、')
         self.assertNotContains(response, '英検公式')
@@ -249,7 +249,8 @@ class GuideTopicPageTest(TestCase):
         )
         self.assertEqual(listening.status_code, 200)
         self.assertContains(
-            listening, '英検®準2級リスニングを無料で練習｜部ごとの対策 - えいごごはん'
+            listening,
+            '英検®準2級リスニングを無料で練習｜音声つき・部ごとの対策 - えいごごはん',
         )
         self.assertContains(listening, '登録なしでお試し可')
 
@@ -267,7 +268,7 @@ class GuideTopicPageTest(TestCase):
         )
         self.assertEqual(grammar.status_code, 200)
         self.assertContains(
-            grammar, '英検®準2級の文法を無料で練習｜語彙・会話補充 - えいごごはん'
+            grammar, '英検®準2級の文法問題を無料で練習｜語彙・会話補充 - えいごごはん'
         )
 
     def test_exam_week_guide_is_cross_level(self):
@@ -615,7 +616,7 @@ class TrySamplePageTest(TestCase):
         self.assertContains(response, '4級のお試し問題')
         self.assertContains(response, '登録なし・無料')
         self.assertContains(response, 'googletagmanager.com/gtag/js?id=G-8WVRCJX26T')
-        self.assertContains(response, '文法・リスニング・長文をお試し')
+        self.assertContains(response, '文法・リスニング・長文を登録なし・無料で1問からお試し')
         self.assertContains(response, 'I ( ) a book.')
         self.assertContains(response, 'Choose the correct picture.')
         self.assertContains(response, 'audio/level4/part1/listening_illustration_question1.mp3')
