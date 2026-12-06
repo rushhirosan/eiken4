@@ -250,16 +250,16 @@ class GuideTopicPageTest(TestCase):
         self.assertEqual(listening.status_code, 200)
         self.assertContains(
             listening,
-            '英検®準2級リスニングを無料で練習｜音声つき・部ごとの対策 - えいごごはん',
+            '英検®準2級リスニング練習問題｜無料・音声つき - えいごごはん',
         )
-        self.assertContains(listening, '登録なしでお試し可')
+        self.assertContains(listening, '登録なしで1問からお試し可')
 
         writing = Client().get(
             reverse('guide_topic', kwargs={'slug': 'eiken-pre2-writing'})
         )
         self.assertEqual(writing.status_code, 200)
         self.assertContains(
-            writing, '英検®準2級ライティング練習問題（Eメール・英作文）無料 - えいごごはん'
+            writing, '英検®準2級ライティング練習問題｜Eメール・英作文 無料 - えいごごはん'
         )
         self.assertContains(writing, '準2級ライティングの練習問題は無料で解けますか？')
 
