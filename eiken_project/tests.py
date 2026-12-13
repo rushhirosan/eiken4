@@ -250,7 +250,7 @@ class GuideTopicPageTest(TestCase):
         self.assertEqual(listening.status_code, 200)
         self.assertContains(
             listening,
-            '英検®準2級リスニング練習問題｜無料・音声つき - えいごごはん',
+            '英検®準2級リスニングの練習問題｜無料・音声つき - えいごごはん',
         )
         self.assertContains(listening, '登録なしで1問からお試し可')
 
@@ -259,7 +259,7 @@ class GuideTopicPageTest(TestCase):
         )
         self.assertEqual(writing.status_code, 200)
         self.assertContains(
-            writing, '英検®準2級ライティング練習問題｜Eメール・英作文 無料 - えいごごはん'
+            writing, '英検®準2級ライティングの練習問題｜無料で解ける - えいごごはん'
         )
         self.assertContains(writing, '準2級ライティングの練習問題は無料で解けますか？')
 
@@ -268,7 +268,7 @@ class GuideTopicPageTest(TestCase):
         )
         self.assertEqual(grammar.status_code, 200)
         self.assertContains(
-            grammar, '英検®準2級の文法問題を無料で練習｜語彙・会話補充 - えいごごはん'
+            grammar, '英検®準2級の文法｜無料の練習問題・語彙 - えいごごはん'
         )
 
     def test_exam_week_guide_is_cross_level(self):
