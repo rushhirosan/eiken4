@@ -250,9 +250,12 @@ class GuideTopicPageTest(TestCase):
         self.assertEqual(listening.status_code, 200)
         self.assertContains(
             listening,
-            '英検®準2級リスニングの練習問題｜無料・音声つき - えいごごはん',
+            '英検®準2級リスニング問題｜無料・音声つき練習 - えいごごはん',
         )
+        self.assertContains(listening, '準二級')
+        self.assertContains(listening, 'リスニング問題')
         self.assertContains(listening, '登録なしで1問からお試し可')
+        self.assertContains(listening, '準2級のリスニングを今すぐ試す（登録なし）')
 
         writing = Client().get(
             reverse('guide_topic', kwargs={'slug': 'eiken-pre2-writing'})
@@ -262,6 +265,19 @@ class GuideTopicPageTest(TestCase):
             writing, '英検®準2級ライティングの練習問題｜無料で解ける - えいごごはん'
         )
         self.assertContains(writing, '準2級ライティングの練習問題は無料で解けますか？')
+        self.assertContains(writing, '準2級を今すぐ試す（登録なし）')
+        self.assertContains(writing, 'ライティングの提出は無料登録後の専用メニューです。')
+        self.assertNotContains(writing, '準2級のライティングを今すぐ試す（登録なし）')
+        self.assertNotContains(writing, '登録なしでお試し可')
+        self.assertNotContains(writing, '準2級のライティングをお試しできます（登録なし）')
+
+        writing3 = Client().get(
+            reverse('guide_topic', kwargs={'slug': 'eiken-3-writing'})
+        )
+        self.assertEqual(writing3.status_code, 200)
+        self.assertContains(writing3, '3級を今すぐ試す（登録なし）')
+        self.assertContains(writing3, 'ライティングの提出は無料登録後の専用メニューです。')
+        self.assertNotContains(writing3, '3級のライティングを今すぐ試す（登録なし）')
 
         grammar = Client().get(
             reverse('guide_topic', kwargs={'slug': 'eiken-pre2-grammar'})
@@ -444,6 +460,9 @@ class SitemapXmlTest(TestCase):
         self.assertContains(response, 'https://eigogohan.com/guides/eiken-3-speaking/')
         self.assertContains(response, 'https://eigogohan.com/try/')
         self.assertContains(response, 'https://eigogohan.com/try/5/')
+        self.assertContains(response, 'https://eigogohan.com/try/4/')
+        self.assertContains(response, 'https://eigogohan.com/try/3/')
+        self.assertContains(response, 'https://eigogohan.com/try/pre2/')
         self.assertContains(response, 'https://eigogohan.com/privacy-policy/')
         self.assertNotContains(response, '/resources/')
         self.assertNotContains(response, '/exams/')

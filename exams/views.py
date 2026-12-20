@@ -3177,7 +3177,7 @@ def sitemap_xml(request):
         'changefreq': 'weekly',
         'priority': '0.8',
     })
-    for level in ('5', '4', '3'):
+    for level in ('5', '4', '3', 'pre2'):
         urls.append({
             'loc': f"{base_url}/try/{level}/",
             'lastmod': today,

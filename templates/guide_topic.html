@@ -204,6 +204,9 @@
                         {% elif topic.topic_key == 'speaking' %}
                         {{ topic.level_label }}のお試し問題でサイトの雰囲気を確認できます。
                         スピーキング本体は無料登録後の専用メニューです。
+                        {% elif topic.topic_key == 'writing' %}
+                        {{ topic.level_label }}のお試し問題でサイトの雰囲気を確認できます。
+                        ライティングの提出は無料登録後の専用メニューです。
                         {% else %}
                         {{ topic.level_label }}の{{ topic.topic_label }}をお試しできます（登録なし）。
                         雰囲気を確かめてから本番メニューに進むのがおすすめです。

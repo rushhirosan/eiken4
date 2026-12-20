@@ -142,8 +142,8 @@ def guide_topic(request, slug: str):
         breadcrumb_leaf = topic['topic_label']
     else:
         try_url = reverse('try_level', kwargs={'level': topic['level']})
-        # お試しにスピーキングは含まれないので、級のみの文言にする
-        if topic.get('topic_key') == 'speaking':
+        # お試しにスピーキング・ライティングは含まれないので、級のみの文言にする
+        if topic.get('topic_key') in ('speaking', 'writing'):
             try_label = f"{topic['level_label']}を今すぐ試す（登録なし）"
         else:
             try_label = (

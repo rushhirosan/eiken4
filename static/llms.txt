@@ -60,7 +60,7 @@
 - [3級 スピーキング](https://eigogohan.com/guides/eiken-3-speaking/): 3級二次面接の練習方法
 - [受験1週間前](https://eigogohan.com/guides/exam-one-week-before/): 親子で整える直前チェックリスト
 - [準2級 文法・語彙](https://eigogohan.com/guides/eiken-pre2-grammar/): 準2級の短文・会話補充対策
-- [準2級 リスニング](https://eigogohan.com/guides/eiken-pre2-listening/): 準2級リスニングの部ごとの練習
+- [準2級 リスニング](https://eigogohan.com/guides/eiken-pre2-listening/): 準2級（準二級）リスニング問題の部ごとの練習
 - [準2級 長文読解](https://eigogohan.com/guides/eiken-pre2-reading/): 準2級長文の読み方
 - [準2級 ライティング](https://eigogohan.com/guides/eiken-pre2-writing/): 準2級Eメール・英作文の進め方
 - [準2級 スピーキング](https://eigogohan.com/guides/eiken-pre2-speaking/): 準2級二次面接の流れ練習
