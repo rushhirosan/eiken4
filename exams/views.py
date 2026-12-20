@@ -8,9 +8,8 @@ from eiken_project.next_learning import (
     select_answer_result_tip,
 )
 from django.conf import settings
-from django.http import JsonResponse, HttpResponse
+from django.http import HttpResponse
 from django.views.decorators.csrf import csrf_exempt
-from django.db.models import Q, Count
 from django.utils import timezone
 from django.template.loader import render_to_string
 from django.urls import reverse
@@ -25,21 +24,14 @@ from .models import (
     WritingUserAnswer,
     SpeakingUserAnswer,
 )
-from django.db.models import Count, Q
 import random
 import re
-from django.http import JsonResponse
 from django.contrib import messages
 import json
 from questions.models import ReadingPassage, ReadingQuestion, ReadingChoice, ListeningQuestion, ListeningUserAnswer, ListeningChoice
 from exams.provenance import PROVENANCE_ORIGINAL
-from django.urls import reverse
-from django.utils import timezone
 import logging
-from datetime import datetime, timedelta
-from django.template.loader import render_to_string
-from django.http import HttpResponse
-from django.views.decorators.csrf import csrf_exempt
+from datetime import datetime
 
 logger = logging.getLogger(__name__)
 
@@ -810,12 +802,7 @@ def question_list(request, level=None, exam_id=None):
         _set_preferred_exam_level(request, level)
 
     question_type = request.GET.get('type')
-    
-    # デバッグ出力を追加
-    logger.debug(f"Debug - question_list called with level={level}, exam_id={exam_id}, question_type={question_type}")
-    logger.debug(f"Debug - request.GET: {request.GET}")
-    logger.debug(f"Debug - request.path: {request.path}")
-    
+
     # 長文読解以外はデフォルト5問、長文読解はデフォルト3問
     if question_type == 'reading_comprehension':
         num_questions_param = request.GET.get('num_questions', 3)
@@ -843,9 +830,7 @@ def question_list(request, level=None, exam_id=None):
     if _is_level5_only_type(level, question_type):
         messages.info(request, 'この問題形式は5級にはありません。')
         return redirect('exams:exam_list')
-    
-    logger.debug(f"Debug - Level: {level}, Question Type: {question_type}")  # デバッグ出力
-    
+
     # 問題タイプの定義
     question_types = {
         'grammar_fill': '文法・語彙問題',
@@ -1165,7 +1150,6 @@ def question_list(request, level=None, exam_id=None):
         questions = ListeningQuestion.objects.published().filter(level=str(level)).order_by('id')
         if illustration_part is not None:
             questions = _filter_listening_illustrations(questions, part=illustration_part)
-        logger.debug(f"Debug - Listening Illustration Questions: {len(questions)}")
 
         latest_answers = {
             answer.question_id: answer
@@ -1232,7 +1216,6 @@ def question_list(request, level=None, exam_id=None):
     elif question_type in ['listening_conversation', 'listening_passage']:
         # リスニング会話問題とリスニング文章問題の場合
         questions = Question.objects.published().filter(level=str(level), question_type=question_type).order_by('question_number')
-        logger.debug(f"Debug - Regular Questions: {questions.count()}")  # デバッグ出力
         questions = list(questions)
         
         # ユーザーの回答履歴を取得
@@ -1255,12 +1238,7 @@ def question_list(request, level=None, exam_id=None):
             # 不正解の問題のみ
             questions = [q for q in questions if q.id in user_answer_dict and not user_answer_dict[q.id].is_correct]
         # status == 'all' の場合は全ての問題を表示
-        
-        # デバッグ出力を追加
-        logger.debug(f"Debug - user_answer_dict keys: {list(user_answer_dict.keys())}")
-        logger.debug(f"Debug - questions after filter: {[q.id for q in questions]}")
-        logger.debug(f"Debug - status: {status}")
-        
+
         # 問題数制限を適用
         if num_questions != 'all' and len(questions) > num_questions:
             questions = random.sample(questions, num_questions)
@@ -1344,7 +1322,6 @@ def question_list(request, level=None, exam_id=None):
     elif question_type == 'reading_comprehension':
         # 長文読解問題の場合
         passages = list(ReadingPassage.objects.published().filter(level=str(level)).order_by('id'))
-        logger.debug(f"Debug - Reading Passages: {len(passages)}")  # デバッグ出力
 
         all_questions = ReadingQuestion.objects.filter(
             passage__in=passages
@@ -1613,8 +1590,6 @@ def question_list(request, level=None, exam_id=None):
     else:
         # 通常の問題の場合
         questions = Question.objects.published().filter(level=str(level), question_type=question_type).order_by('question_number')
-        logger.debug(f"Debug - Regular Questions: {questions.count()}")  # デバッグ出力
-        logger.debug(f"Debug - Level: {level}, Question Type: {question_type}")  # デバッグ出力
         questions = list(questions)
         
         # ユーザーの回答履歴を取得
@@ -1637,21 +1612,12 @@ def question_list(request, level=None, exam_id=None):
             # 不正解の問題のみ
             questions = [q for q in questions if q.id in user_answer_dict and not user_answer_dict[q.id].is_correct]
         # status == 'all' の場合は全ての問題を表示
-        
-        # デバッグ出力を追加
-        logger.debug(f"Debug - user_answer_dict keys: {list(user_answer_dict.keys())}")
-        logger.debug(f"Debug - questions after filter: {[q.id for q in questions]}")
-        logger.debug(f"Debug - status: {status}")
-        logger.debug(f"Debug - num_questions: {num_questions}")
-        
+
         # 問題数制限を適用
         if num_questions != 'all' and len(questions) > num_questions:
             questions = random.sample(questions, num_questions)
             questions.sort(key=lambda x: x.question_number)
-        
-        logger.debug(f"Debug - Final questions count: {len(questions)}")
-        logger.debug(f"Debug - Final question IDs: {[q.id for q in questions]}")
-        
+
         # POSTリクエストがある場合のみ回答処理を実行
         if request.method == 'POST':
             _snapshot_unlock_before_submit(request, request.user, level)
@@ -1849,10 +1815,7 @@ def submit_answers(request, level):
             num_questions = 'all'
         else:
             num_questions = int(num_questions_param)
-        
-        logger.debug(f"Debug - Submit Answers: question_type={question_type}, level={level}, num_questions={num_questions}")
-        logger.debug(f"Debug - POST data: {request.POST}")
-        
+
         if question_type in ('random', 'mock_exam'):
             # 型付き answer_q_ / answer_lq_ / answer_rq_ のみ受理（級混在・PK衝突防止）
             submissions = iter_submitted_answers(request.POST)
@@ -2057,7 +2020,6 @@ def submit_answers(request, level):
         else:
             # 通常の問題の場合
             questions = Question.objects.published().filter(level=level, question_type=question_type).order_by('question_number')
-            logger.debug(f"Debug - Regular Questions: {questions.count()}")  # デバッグ出力
             questions = list(questions)
             
             # ユーザーの回答履歴を取得
@@ -2080,12 +2042,7 @@ def submit_answers(request, level):
                 # 不正解の問題のみ
                 questions = [q for q in questions if q.id in user_answer_dict and not user_answer_dict[q.id].is_correct]
             # status == 'all' の場合は全ての問題を表示
-            
-            # デバッグ出力を追加
-            logger.debug(f"Debug - user_answer_dict keys: {list(user_answer_dict.keys())}")
-            logger.debug(f"Debug - questions after filter: {[q.id for q in questions]}")
-            logger.debug(f"Debug - status: {status}")
-            
+
             # 問題数制限を適用
             if num_questions != 'all' and len(questions) > num_questions:
                 questions = random.sample(questions, num_questions)
@@ -2202,9 +2159,7 @@ def answer_results(request, level, question_type):
         # セッションから今回回答したquestion_idを取得
         session_key = f'answered_questions_{question_type}_{level}'
         answered_question_ids = request.session.get(session_key, [])
-        
-        logger.debug(f"Debug - Listening Illustration answered_question_ids: {answered_question_ids}")
-        
+
         # 今回回答したquestion_idのListeningUserAnswerのみを取得（級も一致必須）
         user_answers = ListeningUserAnswer.objects.filter(
             user=request.user,
@@ -2330,10 +2285,7 @@ def answer_results(request, level, question_type):
         # パッセージの順序を取得
         passage_order_key = f'passage_order_{question_type}_{level}'
         passage_order = request.session.get(passage_order_key, {})
-        
-        logger.debug(f"Debug - answered_question_ids: {answered_question_ids}")
-        logger.debug(f"Debug - passage_order: {passage_order}")
-        
+
         # 今回回答したquestion_idのReadingUserAnswerのみを取得
         user_answers = ReadingUserAnswer.objects.filter(
             user=request.user,
@@ -2362,9 +2314,7 @@ def answer_results(request, level, question_type):
                 'explanation': getattr(answer.reading_question, 'explanation', ''),
                 'order': order_dict.get(answer.reading_question.id, 0)  # 出題順序を追加
             })
-        
-        logger.debug(f"Debug - passages_with_answers keys: {[p.id for p in passages_with_answers.keys()]}")
-        
+
         # 各パッセージ内で出題順序でソート
         for passage in passages_with_answers:
             passages_with_answers[passage].sort(key=lambda x: x['order'])
@@ -2372,9 +2322,7 @@ def answer_results(request, level, question_type):
         # パッセージを順序でソート
         sorted_passages = sorted(passages_with_answers.items(), key=lambda x: passage_order.get(str(x[0].id), 999))
         passages_with_answers = dict(sorted_passages)
-        
-        logger.debug(f"Debug - sorted passages: {[p.id for p in passages_with_answers.keys()]}")
-        
+
         # 正解数を計算
         correct_count = sum(
             1
@@ -2602,12 +2550,7 @@ def progress_view(request):
             'listening_conversation': progress_to_dict(level_progress.filter(question_type='listening_conversation').first(), level, 'listening_conversation', user),
             'listening_passage': progress_to_dict(level_progress.filter(question_type='listening_passage').first(), level, 'listening_passage', user),
         }
-        
-        # デバッグ出力を追加
-        logger.debug(f"Debug - Progress data for level {level}:")
-        for question_type, progress in progress_data[level].items():
-            logger.debug(f"  {question_type}: last_attempted={progress['last_attempted']}")
-    
+
     return render(request, 'exams/progress.html', {
         'progress_data': progress_data,
         'levels': levels,
@@ -2627,10 +2570,7 @@ def update_user_progress(user, level, question_type, is_correct):
             'last_attempted': timezone.now()
         }
     )
-    logger.debug(f"Debug - Updating progress for user={user.username}, level={level}, type={question_type}, is_correct={is_correct}")
-    logger.debug(f"Debug - Before update: last_attempted={progress.last_attempted}")
     progress.update_progress(is_correct)
-    logger.debug(f"Debug - After update: last_attempted={progress.last_attempted}")
 
 
 def _latest_reading_answers_by_question(user, level):
@@ -2918,7 +2858,6 @@ def _distinct_answered_question_count(user, level, question_type):
 def progress_to_dict(progress, level=None, question_type=None, user=None):
     """進捗オブジェクトを辞書に変換。取り組み率は「全問に一度は答えた」割合（ユニーク問題数/総問題数、上限100%）。"""
     if progress is None:
-        logger.debug(f"Debug - progress_to_dict: progress is None")
         # 過去7日間のデータを取得（progressがNoneでも）
         daily_data = {}
         from django.utils import timezone
@@ -3085,7 +3024,6 @@ def progress_to_dict(progress, level=None, question_type=None, user=None):
         'daily_data': daily_data,  # 過去7日間のデータを追加
         'last_attempted': progress.last_attempted.astimezone(timezone.get_current_timezone()).strftime('%Y年%m月%d日 %H:%M') if progress.last_attempted else None,  # 日付をJSTで日本語形式の文字列に変換
     }
-    logger.debug(f"Debug - progress_to_dict: result.last_attempted={result['last_attempted']}")
     return result
 
 def _allowed_progress_levels():
