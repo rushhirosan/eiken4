@@ -91,6 +91,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 'eiken_project.context_processors.google_analytics',
                 'eiken_project.context_processors.site_brand',
+                'eiken_project.context_processors.feedback_unread',
             ],
         },
     },

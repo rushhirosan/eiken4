@@ -17,4 +17,5 @@ urlpatterns = [
     path('clear-progress/', views.clear_progress, name='clear_progress'),
     path('feedback/', views.feedback_form, name='feedback_form'),
     path('feedback/success/', views.feedback_success, name='feedback_success'),
+    path('feedback/<int:feedback_id>/', views.feedback_detail, name='feedback_detail'),
 ] 

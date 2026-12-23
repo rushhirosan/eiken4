@@ -3075,6 +3075,13 @@ def clear_progress(request):
         messages.success(request, f'{label}の学習進捗をクリアしました。')
     return redirect('exams:progress')
 
+def _feedback_form_context(request, form):
+    return {
+        'form': form,
+        'feedback_items': Feedback.objects.filter(user=request.user),
+    }
+
+
 @login_required
 @ratelimit(key='user', rate='5/h', method='POST', block=False)
 @ratelimit(key='ip', rate='10/h', method='POST', block=False)
@@ -3094,7 +3101,7 @@ def feedback_form(request):
                 '送信回数が上限に達しました。しばらく時間をおいてから再度お試しください。',
             )
             form = FeedbackForm(request.POST)
-            return render(request, 'exams/feedback_form.html', {'form': form})
+            return render(request, 'exams/feedback_form.html', _feedback_form_context(request, form))
 
         form = FeedbackForm(request.POST)
         if form.is_valid():
@@ -3113,7 +3120,11 @@ def feedback_form(request):
                 content=feedback.content,
                 email=feedback.email or None,
             )
-            return redirect('exams:feedback_success')
+            messages.success(
+                request,
+                'フィードバックを受け付けました。内容は運営だけが見ます。',
+            )
+            return redirect('exams:feedback_detail', feedback_id=feedback.id)
 
         if form.errors.get('website'):
             logger.warning(
@@ -3123,12 +3134,22 @@ def feedback_form(request):
     else:
         form = FeedbackForm()
 
-    return render(request, 'exams/feedback_form.html', {'form': form})
+    return render(request, 'exams/feedback_form.html', _feedback_form_context(request, form))
 
 @login_required
 def feedback_success(request):
-    """フィードバック送信成功ページ"""
-    return render(request, 'exams/feedback_success.html')
+    """旧完了URL。履歴のあるフォームへ戻す。"""
+    return redirect('exams:feedback_form')
+
+
+@login_required
+def feedback_detail(request, feedback_id):
+    """自分のフィードバック詳細。他人のものは見せない。"""
+    feedback = get_object_or_404(Feedback, pk=feedback_id, user=request.user)
+    if feedback.has_unread_reply:
+        feedback.reply_read_at = timezone.now()
+        feedback.save(update_fields=['reply_read_at'])
+    return render(request, 'exams/feedback_detail.html', {'feedback': feedback})
 
 @csrf_exempt
 def sitemap_xml(request):

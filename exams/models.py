@@ -308,6 +308,9 @@ class Feedback(models.Model):
     email = models.EmailField(verbose_name='メールアドレス', null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True, verbose_name='作成日時')
     is_resolved = models.BooleanField(default=False, verbose_name='解決済み')
+    admin_reply = models.TextField(verbose_name='運営からの返信', blank=True, max_length=5000)
+    replied_at = models.DateTimeField(verbose_name='返信日時', null=True, blank=True)
+    reply_read_at = models.DateTimeField(verbose_name='返信既読日時', null=True, blank=True)
     
     class Meta:
         verbose_name = 'フィードバック'
@@ -316,3 +319,19 @@ class Feedback(models.Model):
     
     def __str__(self):
         return f"{self.get_feedback_type_display()} - {self.title}"
+
+    @property
+    def status_label(self):
+        return '対応済み' if self.is_resolved else '受付済み'
+
+    @property
+    def has_admin_reply(self):
+        return bool((self.admin_reply or '').strip())
+
+    @property
+    def has_unread_reply(self):
+        if not self.has_admin_reply or not self.replied_at:
+            return False
+        if self.reply_read_at is None:
+            return True
+        return self.reply_read_at < self.replied_at

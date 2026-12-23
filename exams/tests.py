@@ -2126,11 +2126,86 @@ class FeedbackViewTest(TestCase):
     def test_submit_success(self):
         with patch('exams.views.notify_feedback_created') as mock_notify:
             response = self.client.post(self.url, self.payload)
-            self.assertRedirects(response, reverse('exams:feedback_success'))
+            feedback = Feedback.objects.get(user=self.user)
+            self.assertRedirects(
+                response,
+                reverse('exams:feedback_detail', args=[feedback.id]),
+            )
             self.assertEqual(Feedback.objects.filter(user=self.user).count(), 1)
             mock_notify.assert_called_once()
             self.assertEqual(mock_notify.call_args.kwargs['username'], 'feedback_user')
             self.assertEqual(mock_notify.call_args.kwargs['title'], 'テスト')
+
+    def test_form_lists_only_own_feedback(self):
+        own = Feedback.objects.create(
+            user=self.user,
+            feedback_type='bug',
+            title='自分の報告',
+            content='自分の内容',
+        )
+        other = User.objects.create_user(username='other_feedback_user', password='testpass123')
+        Feedback.objects.create(
+            user=other,
+            feedback_type='feature',
+            title='他人の要望',
+            content='他人の内容',
+        )
+
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, '自分の報告')
+        self.assertContains(response, '受付済み')
+        self.assertNotContains(response, '他人の要望')
+        self.assertContains(response, reverse('exams:feedback_detail', args=[own.id]))
+
+    def test_detail_shows_own_feedback_and_reply(self):
+        feedback = Feedback.objects.create(
+            user=self.user,
+            feedback_type='improvement',
+            title='文字が小さい',
+            content='結果画面の文字が小さいです。',
+            admin_reply='ご連絡ありがとうございます。表示を直しました。',
+            replied_at=timezone.now(),
+            is_resolved=True,
+        )
+
+        response = self.client.get(reverse('exams:feedback_detail', args=[feedback.id]))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, '文字が小さい')
+        self.assertContains(response, '結果画面の文字が小さいです。')
+        self.assertContains(response, 'ご連絡ありがとうございます。表示を直しました。')
+        self.assertContains(response, '対応済み')
+        feedback.refresh_from_db()
+        self.assertIsNotNone(feedback.reply_read_at)
+        self.assertFalse(feedback.has_unread_reply)
+
+    def test_detail_hides_other_users_feedback(self):
+        other = User.objects.create_user(username='hidden_feedback_user', password='testpass123')
+        feedback = Feedback.objects.create(
+            user=other,
+            feedback_type='bug',
+            title='他人のバグ',
+            content='見えてはいけない',
+        )
+
+        response = self.client.get(reverse('exams:feedback_detail', args=[feedback.id]))
+        self.assertEqual(response.status_code, 404)
+
+    def test_success_url_redirects_to_form(self):
+        response = self.client.get(reverse('exams:feedback_success'))
+        self.assertRedirects(response, reverse('exams:feedback_form'))
+
+    def test_unauthenticated_detail_redirects_to_login(self):
+        feedback = Feedback.objects.create(
+            user=self.user,
+            feedback_type='other',
+            title='ログイン確認',
+            content='内容',
+        )
+        self.client.logout()
+        response = self.client.get(reverse('exams:feedback_detail', args=[feedback.id]))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(reverse('login'), response.url)
 
     @patch('exams.views.get_client_ip', return_value='127.0.0.1')
     def test_rate_limit_blocks_excess_submissions(self, _mock_ip):
@@ -2143,6 +2218,7 @@ class FeedbackViewTest(TestCase):
         self.assertEqual(Feedback.objects.filter(user=self.user).count(), 5)
         messages = list(response.context['messages'])
         self.assertTrue(any('上限' in str(m) for m in messages))
+        self.assertContains(response, 'テスト')
 
 
 class WritingPromptHtmlFilterTest(TestCase):

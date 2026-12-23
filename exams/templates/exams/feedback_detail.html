@@ -1,0 +1,91 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}フィードバック詳細 - えいごごはん{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8">
+            {% if messages %}
+            <div class="messages mb-3">
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} mb-2" role="status">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-start gap-2">
+                    <div>
+                        <h3 class="card-title mb-1">{{ feedback.title }}</h3>
+                        <div class="small text-muted">
+                            {{ feedback.get_feedback_type_display }}
+                            · {{ feedback.created_at|date:"Y/m/d H:i" }}
+                        </div>
+                    </div>
+                    {% if feedback.is_resolved %}
+                    <span class="badge bg-success">{{ feedback.status_label }}</span>
+                    {% else %}
+                    <span class="badge bg-secondary">{{ feedback.status_label }}</span>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    <p class="text-muted small mb-3">この内容は運営とあなただけが見られます。</p>
+                    <div class="feedback-body mb-4">{{ feedback.content|linebreaksbr }}</div>
+
+                    {% if feedback.has_admin_reply %}
+                    <div class="border rounded p-3 bg-light">
+                        <div class="small text-muted mb-2">
+                            運営より
+                            {% if feedback.replied_at %}
+                            · {{ feedback.replied_at|date:"Y/m/d H:i" }}
+                            {% endif %}
+                        </div>
+                        <div>{{ feedback.admin_reply|linebreaksbr }}</div>
+                    </div>
+                    {% elif feedback.is_resolved %}
+                    <p class="text-muted mb-0">対応済みです。個別の返信はありません。</p>
+                    {% else %}
+                    <p class="text-muted mb-0">まだ返信はありません。確認でき次第、この画面に表示します。</p>
+                    {% endif %}
+
+                    <div class="d-flex flex-column flex-md-row justify-content-between gap-2 mt-4">
+                        <a href="{% url 'exams:feedback_form' %}" class="btn btn-secondary">
+                            フィードバックに戻る
+                        </a>
+                        <a href="{% url 'exams:exam_list' %}" class="btn btn-primary">
+                            問題一覧に戻る
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.feedback-body {
+    white-space: normal;
+    line-height: 1.7;
+}
+
+@media (max-width: 768px) {
+    h3 {
+        font-size: 1.3rem;
+    }
+
+    .card-body {
+        padding: 1rem;
+    }
+
+    .btn {
+        min-height: 44px;
+        padding: 0.75rem 1.5rem;
+        font-size: 1rem;
+        width: 100%;
+    }
+}
+</style>
+{% endblock %}

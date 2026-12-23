@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.utils import timezone
 from .models import (
     Question,
     Choice,
@@ -70,10 +71,10 @@ class UserBadgeAdmin(admin.ModelAdmin):
 
 @admin.register(Feedback)
 class FeedbackAdmin(admin.ModelAdmin):
-    list_display = ('feedback_type', 'title', 'user', 'email', 'created_at', 'is_resolved')
+    list_display = ('feedback_type', 'title', 'user', 'email', 'created_at', 'is_resolved', 'replied_at')
     list_filter = ('feedback_type', 'is_resolved', 'created_at')
-    search_fields = ('title', 'content', 'user__username', 'email')
-    readonly_fields = ('created_at',)
+    search_fields = ('title', 'content', 'admin_reply', 'user__username', 'email')
+    readonly_fields = ('created_at', 'replied_at', 'reply_read_at')
     list_editable = ('is_resolved',)
     
     fieldsets = (
@@ -84,6 +85,18 @@ class FeedbackAdmin(admin.ModelAdmin):
             'fields': ('content',)
         }),
         ('管理', {
-            'fields': ('is_resolved', 'created_at')
+            'fields': ('is_resolved', 'admin_reply', 'replied_at', 'reply_read_at', 'created_at')
         }),
     )
+
+    def save_model(self, request, obj, form, change):
+        reply = (obj.admin_reply or '').strip()
+        obj.admin_reply = reply
+        if reply:
+            if (not change) or ('admin_reply' in form.changed_data) or not obj.replied_at:
+                obj.replied_at = timezone.now()
+                obj.reply_read_at = None
+        else:
+            obj.replied_at = None
+            obj.reply_read_at = None
+        super().save_model(request, obj, form, change)
