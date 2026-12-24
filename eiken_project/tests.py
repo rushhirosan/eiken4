@@ -759,6 +759,8 @@ class UpdatesPageTest(TestCase):
         self.assertContains(response, '最近の更新')
         self.assertContains(response, 'オリジナル練習の追加')
         self.assertContains(response, '過去問そのものを掲載したものではありません')
+        self.assertContains(response, '2026-12-24')
+        self.assertContains(response, '送信履歴から内容と対応状況を確認できる')
         self.assertContains(response, '2026-11-09')
         self.assertContains(response, '5級')
         self.assertContains(response, '文法・語彙と語順')

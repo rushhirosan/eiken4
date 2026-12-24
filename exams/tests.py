@@ -2155,6 +2155,11 @@ class FeedbackViewTest(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, '送信履歴')
         self.assertContains(response, 'タップすると、内容と対応状況を確認できます。')
+        self.assertContains(
+            response,
+            'お聞かせください。バグの報告や機能の要望など、どんなことでもお気軽にお送りください。送った内容は運営だけが見ます。',
+        )
+        self.assertNotContains(response, 'ください。 バグ')
         self.assertContains(response, '自分の報告')
         self.assertContains(response, '受付済み')
         self.assertNotContains(response, '他人の要望')
