@@ -28,8 +28,9 @@
                     </p>
 
                     <div class="mb-4">
-                        <h4 class="h6 mb-3">あなたの送信</h4>
+                        <h4 class="h6 mb-2">送信履歴</h4>
                         {% if feedback_items %}
+                        <p class="text-muted small mb-3">タップすると、内容と対応状況を確認できます。</p>
                         <div class="list-group feedback-history">
                             {% for item in feedback_items %}
                             <a href="{% url 'exams:feedback_detail' item.id %}" class="list-group-item list-group-item-action">

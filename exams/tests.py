@@ -2153,6 +2153,8 @@ class FeedbackViewTest(TestCase):
 
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
+        self.assertContains(response, '送信履歴')
+        self.assertContains(response, 'タップすると、内容と対応状況を確認できます。')
         self.assertContains(response, '自分の報告')
         self.assertContains(response, '受付済み')
         self.assertNotContains(response, '他人の要望')
