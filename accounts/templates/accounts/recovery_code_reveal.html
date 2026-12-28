@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>復元コード - えいごごはん</title>
     {% include 'partials/_favicon.html' %}
+    {% include 'partials/_ga4.html' %}
     <meta name="robots" content="noindex, follow">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -169,5 +170,8 @@
             </div>
         </div>
     </div>
+    {% if context_key != 'reset' and context_key != 'missing' %}
+    {% include 'partials/_ga4_event.html' with ga_event_name='sign_up' ga_event_once_key='eg_ga_sign_up' %}
+    {% endif %}
 </body>
 </html>

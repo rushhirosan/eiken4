@@ -112,6 +112,10 @@ class LoginViewTest(TestCase):
         self.assertRedirects(response, reverse('recovery_code_reveal'))
         self.user.refresh_from_db()
         self.assertTrue(self.user.has_recovery_code())
+        reveal = self.client.get(reverse('recovery_code_reveal'))
+        self.assertEqual(reveal.status_code, 200)
+        self.assertContains(reveal, 'googletagmanager.com/gtag/js?id=G-8WVRCJX26T')
+        self.assertNotContains(reveal, "gtag('event', 'sign_up'")
 
 
 class SignupViewTest(TestCase):
@@ -146,8 +150,16 @@ class SignupViewTest(TestCase):
             reveal = self.client.get(reverse('recovery_code_reveal'))
             self.assertEqual(reveal.status_code, 200)
             self.assertContains(reveal, '復元コードは')
+            self.assertContains(reveal, 'googletagmanager.com/gtag/js?id=G-8WVRCJX26T')
+            self.assertContains(reveal, "gtag('event', 'sign_up'")
+            reveal_html = reveal.content.decode()
+            sign_up_chunk = reveal_html.split("gtag('event', 'sign_up'", 1)[1][:240]
+            self.assertNotIn(reveal.context['recovery_code'], sign_up_chunk)
             continue_resp = self.client.post(reverse('recovery_code_reveal'))
             self.assertRedirects(continue_resp, reverse('exams:choose_exam_level'))
+            choose = self.client.get(reverse('exams:choose_exam_level'))
+            self.assertEqual(choose.status_code, 200)
+            self.assertContains(choose, 'googletagmanager.com/gtag/js?id=G-8WVRCJX26T')
 
     def test_signup_shows_password_guidance_without_debug_dump(self):
         response = self.client.get(self.url)

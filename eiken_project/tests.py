@@ -256,6 +256,13 @@ class GuideTopicPageTest(TestCase):
         self.assertContains(listening, 'リスニング問題')
         self.assertContains(listening, '登録なしで1問からお試し可')
         self.assertContains(listening, '準2級のリスニングを今すぐ試す（登録なし）')
+        self.assertContains(listening, '第1部の会話応答')
+        self.assertContains(listening, 'リスニング第1部（会話の応答）')
+        self.assertContains(listening, 'リスニング第2部（会話）')
+        self.assertContains(listening, 'リスニング第3部（文章）')
+        self.assertContains(listening, '登録なしのお試し（準2級・第1部1問）')
+        self.assertContains(listening, '準2級リスニングの勉強法は何から？')
+        self.assertContains(listening, reverse('try_level', kwargs={'level': 'pre2'}))
 
         writing = Client().get(
             reverse('guide_topic', kwargs={'slug': 'eiken-pre2-writing'})
@@ -534,6 +541,12 @@ class LoginSeoTest(TestCase):
         self.assertContains(response, 'noindex, follow')
         self.assertContains(response, '氏名・住所・電話番号・メールアドレスは不要です。')
         self.assertContains(response, reverse('privacy_policy'))
+        self.assertContains(response, 'googletagmanager.com/gtag/js?id=G-8WVRCJX26T')
+
+    def test_login_page_includes_ga4(self):
+        response = Client().get(reverse('login'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'googletagmanager.com/gtag/js?id=G-8WVRCJX26T')
 
 
 class TrySamplePageTest(TestCase):
@@ -628,6 +641,8 @@ class TrySamplePageTest(TestCase):
         self.assertNotContains(response, 'お試し問題はまだありません')
         self.assertContains(response, 'index, follow')
         self.assertContains(response, 'googletagmanager.com/gtag/js?id=G-8WVRCJX26T')
+        self.assertContains(response, "gtag('event', 'trial_start'")
+        self.assertContains(response, "params.level = 'hub'")
 
     def test_try_level_shows_grammar_and_listening(self):
         response = Client().get(reverse('try_level', kwargs={'level': '4'}))
@@ -649,6 +664,9 @@ class TrySamplePageTest(TestCase):
             response, reverse('guide_topic', kwargs={'slug': 'eiken-4-reading'})
         )
         self.assertContains(response, '4級の長文練習問題を無料で解く')
+        self.assertContains(response, "gtag('event', 'trial_start'")
+        self.assertContains(response, "params.level = '4'")
+        self.assertNotContains(response, "gtag('event', 'trial_complete'")
 
     def test_try_level_grades_without_login(self):
         from exams.models import ReadingUserAnswer, UserAnswer
@@ -675,6 +693,9 @@ class TrySamplePageTest(TestCase):
         self.assertEqual(UserAnswer.objects.count(), 0)
         self.assertEqual(ListeningUserAnswer.objects.count(), 0)
         self.assertEqual(ReadingUserAnswer.objects.count(), 0)
+        self.assertContains(response, "gtag('event', 'trial_complete'")
+        self.assertContains(response, "params.level = '4'")
+        self.assertNotContains(response, "gtag('event', 'trial_start'")
 
     def test_try_level_invalid_404(self):
         response = Client().get(reverse('try_level', kwargs={'level': '2'}))

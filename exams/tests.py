@@ -809,6 +809,9 @@ Hana rides to the park every Saturday.
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, '練習済み')
         self.assertContains(response, '記録しました')
+        self.assertContains(response, "gtag('event', 'practice_complete'")
+        self.assertContains(response, "params.level = '3'")
+        self.assertContains(response, "params.question_type = 'speaking'")
         self.assertContains(response, 'あなたのメモ: Old tools.')
         self.assertContains(response, '参考: Old tools.')
         # Full practice-card dump should not reappear on results.

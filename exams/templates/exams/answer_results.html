@@ -7,6 +7,10 @@
 <link href="{% static 'css/study_point.css' %}" rel="stylesheet">
 {% endblock %}
 
+{% block extra_js %}
+{% include 'partials/_ga4_event.html' with ga_event_name='practice_complete' ga_event_level=level ga_event_question_type=question_type %}
+{% endblock %}
+
 {% block content %}
 <div class="container mt-5">
     <h2 class="mb-4">回答結果</h2>

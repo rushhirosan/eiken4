@@ -1,0 +1,29 @@
+{# GA4 カスタムイベント。個人情報は渡さない。gtag 未読込でも dataLayer に積む。 #}
+{% if ga_event_name %}
+<script>
+(function () {
+  if (typeof gtag !== 'function') {
+    return;
+  }
+  {% if ga_event_once_key %}
+  try {
+    var onceKey = '{{ ga_event_once_key|escapejs }}';
+    if (window.sessionStorage && sessionStorage.getItem(onceKey)) {
+      return;
+    }
+    if (window.sessionStorage) {
+      sessionStorage.setItem(onceKey, '1');
+    }
+  } catch (e) {}
+  {% endif %}
+  var params = {};
+  {% if ga_event_level %}
+  params.level = '{{ ga_event_level|escapejs }}';
+  {% endif %}
+  {% if ga_event_question_type %}
+  params.question_type = '{{ ga_event_question_type|escapejs }}';
+  {% endif %}
+  gtag('event', '{{ ga_event_name|escapejs }}', params);
+})();
+</script>
+{% endif %}

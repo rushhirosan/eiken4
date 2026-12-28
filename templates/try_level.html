@@ -390,5 +390,10 @@
             </div>
         </div>
     </footer>
+    {% if show_form %}
+    {% include 'partials/_ga4_event.html' with ga_event_name='trial_start' ga_event_level=level %}
+    {% elif results %}
+    {% include 'partials/_ga4_event.html' with ga_event_name='trial_complete' ga_event_level=level %}
+    {% endif %}
 </body>
 </html>
